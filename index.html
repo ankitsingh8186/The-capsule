@@ -1,0 +1,58 @@
+<!doctype html>
+<html>
+
+<head>
+    <title>Time Capsule</title>
+</head>
+
+<body>
+
+    <h3>Time Capsule</h3>
+
+    <textarea id="message" placeholder="Message"></textarea><br><br>
+
+    <input type="datetime-local" id="dateTime" required><br><br>
+
+    <button onclick="createCapsule()">Create Capsule</button>
+
+    <hr>
+
+    <input type="number" id="capsuleId" placeholder="Capsule ID">
+    <button onclick="openCapsule()">Open Capsule</button>
+
+    <p id="result"></p>
+
+    <script>
+        function createCapsule() {
+            const message = document.getElementById("message").value;
+            const unlockDate = document.getElementById("dateTime").value;
+
+            fetch("/create", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    message: message,
+                    unlockDate: unlockDate
+                })
+            })
+                .then(res => res.json())
+                .then(data => {
+                    alert("Capsule ID: " + data.id);
+                });
+        }
+
+        function openCapsule() {
+            const id = document.getElementById("capsuleId").value;
+
+            fetch("/open/" + id)
+                .then(res => res.json())
+                .then(data => {
+                    document.getElementById("result").innerText =
+                        data.message || data.status;
+                });
+        }
+    </script>
+
+</body>
+
+</html>
